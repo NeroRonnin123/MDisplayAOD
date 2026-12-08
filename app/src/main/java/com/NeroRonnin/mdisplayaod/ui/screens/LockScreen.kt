@@ -40,19 +40,22 @@ import com.NeroRonnin.mdisplayaod.data.MusicPreferences
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
+import com.NeroRonnin.mdisplayaod.ui.components.WhatsAppNotificationCard
+
 
 @Composable
 fun LockScreen() {
 
 
-    val context = LocalContext.current
-    val activity = context as? Activity
 
+    val context = LocalContext.current
+
+    val activity = context as? Activity
     val lockScreenViewModel: LockScreenViewModel = viewModel()
     val song by lockScreenViewModel.song.collectAsState()
     val hasMedia =
         song.title != "Sin reproducción"
-
+    val notifications by lockScreenViewModel.notifications.collectAsState()
     var automaticClockColor by remember {
         mutableStateOf(Color.White)
     }
@@ -63,6 +66,10 @@ fun LockScreen() {
 
     var automaticControlsColor by remember {
         mutableStateOf(Color.White)
+    }
+
+    var notificationsExpanded by remember {
+        mutableStateOf(false)
     }
 
     val showTitle =
@@ -251,6 +258,47 @@ fun LockScreen() {
                             lockScreenViewModel.next()
                         }
                     )
+                }
+            }
+        }
+
+        // CAPA 5 - Notificaciones
+        if (notifications.isNotEmpty()) {
+
+            val visibleNotifications = if (notificationsExpanded) {
+                notifications.take(3)
+            } else {
+                notifications.take(1)
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(
+                        top = 35.dp,
+                        start = 20.dp,
+                        end = 20.dp
+                    ),
+                verticalArrangement = Arrangement.Top,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+
+                visibleNotifications.forEach { notification ->
+
+                    WhatsAppNotificationCard(
+                        notification = notification,
+                        extraCount = if (!notificationsExpanded) {
+                            (notifications.size - 1).coerceAtLeast(0)
+                        } else {
+                            0
+                        },
+                        expanded = notificationsExpanded,
+                        onClick = {
+                            notificationsExpanded = !notificationsExpanded
+                        }
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
                 }
             }
         }
